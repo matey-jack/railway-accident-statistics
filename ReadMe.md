@@ -127,6 +127,17 @@ a column `Bericht` and any columns of `classifications.csv` with the expected va
 `EvaluateClassificationsKt` prints the accuracy per column and the mismatches.
 Once the results are good enough on the test reports, classify all reports, not only `testReports`.
 
+## Step 4: charts
+
+Code: [ClassificationCharts.kt](src/main/kotlin/ebuparser/ClassificationCharts.kt)
+Input: `classifications.csv` and `factors.csv` from step 3
+Output: `results/classification/charts.html`
+
+A single static page with inline SVG, so it opens from the file system without a server or chart library,
+and the diagrams can be copied out as SVG.
+Each chart has its numbers as a table underneath, and a caveat about what it doesn't show.
+The tooltips need JavaScript; everything else works without.
+
 ## Damages and causes: extracting sections from the summaries
 
 Not part of the pipeline; the classification step reads `summaries.md` directly.
