@@ -2,11 +2,13 @@ package ebuparser
 
 import ebustats.aliases
 import java.io.File
+import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.jvm.jvmErasure
 
 const val CLASSIFICATIONS_CSV = "$CLASSIFICATION_DIR/classifications.csv"
+const val COLUMNS_CSV = "$CLASSIFICATION_DIR/columns.csv"
 
 // One row per list entry, so that a pivot table can group by vehicle, signal box or factor.
 val listTables: Map<KProperty1<Classification, List<*>>, String> =
@@ -80,47 +82,113 @@ private fun renderListItem(item: Any): String =
         .filter { it.isNotBlank() }
         .joinToString(ITEM_SEPARATOR)
 
-private val reportColumns = listOf("Bericht", "Ereignisart", "Ort", "Datum")
-
-private fun reportValues(report: ClassifiedReport): List<String> =
-    listOf(
-        report.record.report,
-        report.ebuEntry?.eventType ?: report.title.eventType,
-        report.ebuEntry?.location ?: report.title.location,
-        report.title.date,
-    )
-
 // The cause columns summarise the factors, and factors.csv has them in full with their evidence.
 private val summaryFields = llmFields(Classification::class).filter { it.propertyName != Classification::factors.name }
 
-fun classificationsCsv(reports: List<ClassifiedReport>): String {
-    val header =
-        reportColumns + listOf("Streckennummer", "Streckenkilometer") +
-            summaryFields.map { it.llmField.name } +
-            "Sachschaden EUR" + causeColumns.map { it.name } +
-            listOf("Begründung", "Prüfhinweise", "Modell")
+// One definition per column, so that the data and its description in COLUMNS_CSV can't diverge.
+class CsvColumn(
+    val name: String,
+    val description: String,
+    val values: String,
+    val render: (ClassifiedReport) -> String,
+)
 
-    val rows =
-        reports.map { report ->
-            val classification = report.classification
-            reportValues(report) +
-                listOf(report.ebuEntry?.lineNumber.orEmpty(), report.ebuEntry?.kilometre.orEmpty()) +
-                summaryFields.map { field ->
-                    when (val value = propertyValue(classification, field)) {
-                        is List<*> -> value.filterNotNull().joinToString(LIST_SEPARATOR, transform = ::renderListItem)
-                        else -> renderValue(value)
-                    }
-                } +
-                renderValue(propertyDamageEur(classification)) +
-                causeColumns.map { renderValue(causeGrade(classification.factors, it)) } +
-                listOf(
-                    (report.record.response[REASONING_PROPERTY] as? String)?.trim().orEmpty(),
-                    report.issues.joinToString(LIST_SEPARATOR),
-                    report.record.model,
+private const val FROM_EBU_LIST = "aus der EBU-Liste, gefunden über das Datum"
+private const val EMPTY_WHEN_UNKNOWN = "leer, wenn nicht genannt, also nicht unbedingt 0"
+
+private fun labels(kClass: KClass<*>): String = labeledEntries(kClass).joinToString(", ") { it.label }
+
+private fun fieldValues(field: LlmFieldMeta): String {
+    val kClass = field.type.jvmErasure
+    return when {
+        kClass == Tristate::class -> "1 (ja), 0 (nein), leer (unbekannt)"
+        isLabeledEnum(kClass) -> labels(kClass)
+        kClass == Int::class || kClass == Double::class -> "Zahl; $EMPTY_WHEN_UNKNOWN"
+        kClass == List::class -> {
+            val itemFields =
+                llmFields(
+                    field.type.arguments
+                        .single()
+                        .type!!
+                        .jvmErasure,
                 )
+            val parts =
+                itemFields.joinToString(ITEM_SEPARATOR) { item ->
+                    val itemClass = item.type.jvmErasure
+                    if (isLabeledEnum(itemClass)) "${item.llmField.name} (${labels(itemClass)})" else item.llmField.name
+                }
+            "je Eintrag $parts; Einträge durch '${LIST_SEPARATOR.trim()}' getrennt, leere Teile fehlen"
         }
-    return toCsv(listOf(header) + rows)
+        else -> "Text"
+    }
 }
+
+private fun fieldColumn(field: LlmFieldMeta) =
+    CsvColumn(field.llmField.name, field.llmField.description, fieldValues(field)) { report ->
+        when (val value = propertyValue(report.classification, field)) {
+            is List<*> -> value.filterNotNull().joinToString(LIST_SEPARATOR, transform = ::renderListItem)
+            else -> renderValue(value)
+        }
+    }
+
+private val causeGradeValues =
+    "${CauseGrade.CAUSAL.label}, wenn einer der Faktoren ursächlich ist; " +
+        "${CauseGrade.CONTRIBUTING.label}, wenn sie nur beitragend oder systemisch sind; sonst ${CauseGrade.NO.label}; " +
+        "leer, wenn die Antwort keine Unfallfaktoren enthält"
+
+// The columns of all CSV files that identify the report.
+private val reportColumns: List<CsvColumn> =
+    listOf(
+        CsvColumn("Bericht", "Nummer des Untersuchungsberichts.", "Text") { it.record.report },
+        CsvColumn(
+            "Ereignisart",
+            "Art des Ereignisses, $FROM_EBU_LIST; ohne eindeutigen Eintrag aus dem Titel der Zusammenfassung.",
+            "Text",
+        ) {
+            it.ebuEntry?.eventType ?: it.title.eventType
+        },
+        CsvColumn("Ort", "Ort des Unfalls, $FROM_EBU_LIST; ohne eindeutigen Eintrag aus dem Titel der Zusammenfassung.", "Text") {
+            it.ebuEntry?.location ?: it.title.location
+        },
+        CsvColumn("Datum", "Datum des Unfalls aus dem Titel der Zusammenfassung.", "TT.MM.JJJJ") { it.title.date },
+    )
+
+val classificationColumns: List<CsvColumn> =
+    reportColumns +
+        listOf(
+            CsvColumn("Streckennummer", "Nummer der Strecke, $FROM_EBU_LIST.", "Text; leer ohne eindeutigen Eintrag") {
+                it.ebuEntry?.lineNumber.orEmpty()
+            },
+            CsvColumn("Streckenkilometer", "Kilometer der Unfallstelle, $FROM_EBU_LIST.", "Text; leer ohne eindeutigen Eintrag") {
+                it.ebuEntry?.kilometre.orEmpty()
+            },
+        ) +
+        summaryFields.map(::fieldColumn) +
+        CsvColumn(
+            "Sachschaden EUR",
+            "Sachschaden Betrag in EUR; DM zum festen Kurs von $DM_PER_EUR DM je EUR umgerechnet, nicht inflationsbereinigt.",
+            "Zahl; leer ohne Betrag",
+        ) { renderValue(propertyDamageEur(it.classification)) } +
+        causeColumns.map { column ->
+            CsvColumn(column.name, column.description, causeGradeValues) { renderValue(causeGrade(it.classification.factors, column)) }
+        } +
+        listOf(
+            CsvColumn("Begründung", "Kurze Begründung des Modells für die Einordnung.", "Text") {
+                (it.record.response[REASONING_PROPERTY] as? String)?.trim().orEmpty()
+            },
+            CsvColumn(
+                "Prüfhinweise",
+                "Ungültige Antworten und Widersprüche; ein ungültiger Wert ist in seiner Spalte leer.",
+                "Text; Hinweise durch '${LIST_SEPARATOR.trim()}' getrennt",
+            ) { it.issues.joinToString(LIST_SEPARATOR) },
+            CsvColumn("Modell", "Modell, das die Einordnung vorgenommen hat.", "Text") { it.record.model },
+        )
+
+fun classificationsCsv(reports: List<ClassifiedReport>): String =
+    toCsv(listOf(classificationColumns.map { it.name }) + reports.map { report -> classificationColumns.map { it.render(report) } })
+
+fun columnsCsv(): String =
+    toCsv(listOf(listOf("Spalte", "Bedeutung", "Werte")) + classificationColumns.map { listOf(it.name, it.description, it.values) })
 
 private fun isTwoLevel(field: LlmFieldMeta): Boolean =
     field.type.jvmErasure.java.enumConstants
@@ -141,13 +209,13 @@ fun listTableCsv(
             val name = field.llmField.name
             if (isTwoLevel(field)) listOf("$name grob", name) else listOf(name)
         }
-    val header = reportColumns + listOf("Tote", "Verletzte", "Sachschaden EUR") + itemHeader
+    val header = reportColumns.map { it.name } + listOf("Tote", "Verletzte", "Sachschaden EUR") + itemHeader
 
     val rows =
         reports.flatMap { report ->
             val classification = report.classification
             val reportPart =
-                reportValues(report) +
+                reportColumns.map { it.render(report) } +
                     listOf(
                         renderValue(classification.deaths),
                         renderValue(classification.injured),
@@ -185,6 +253,8 @@ fun main() {
 
     File(CLASSIFICATIONS_CSV).writeText(classificationsCsv(reports))
     println("Wrote ${reports.size} classifications to $CLASSIFICATIONS_CSV")
+    File(COLUMNS_CSV).writeText(columnsCsv())
+    println("Wrote $COLUMNS_CSV")
     listTables.forEach { (property, path) ->
         File(path).writeText(listTableCsv(reports, property))
         println("Wrote $path")

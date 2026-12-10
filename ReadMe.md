@@ -105,6 +105,17 @@ so changes to the parsing or the columns don't need a new paid run:
   an invalid value is left empty rather than replaced by a default.
 - `factors.csv`, `signal-boxes.csv`, `rail-vehicles.csv`: one row per factor, signal box or vehicle,
   with a few columns of the report, for pivot tables by vehicle or signal box type.
+- `columns.csv`: meaning and possible values of each column of `classifications.csv`.
+
+Pitfalls when aggregating `classifications.csv`:
+- An empty count means the summary gives no number, which is often because there were none.
+  `AVERAGE` and `COUNT` of `Tote` only describe the reports that state a number.
+- The cause columns overlap: the three `Fehlhandlung …` columns are part of `Ursache Fehlhandlung`,
+  and `Ursache Bremse` is part of `Ursache Fahrzeug`. Count reports per column, don't add the columns up.
+- `Sachschaden EUR` is not adjusted for inflation, so amounts from different decades aren't comparable.
+- In the list columns `Stellwerke` and `Schienenfahrzeuge`, empty parts of an entry are left out,
+  so the position of a part doesn't say which field it is. Group by the separate CSV files instead.
+- Every value is what the model read from the summary, not from the report itself.
 
 The code normalises the spellings of signal box types and vehicle series (e.g. "Sp Dr S 60" → "SpDrS 60",
 "612 123-4" → "BR 612").

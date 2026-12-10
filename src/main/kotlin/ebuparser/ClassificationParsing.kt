@@ -232,20 +232,27 @@ enum class CauseGrade(
 
 class CauseColumn(
     val name: String,
+    val description: String,
     val matches: (Factor) -> Boolean,
 )
 
+private fun humanErrorBy(
+    actor: Actor,
+    nameSuffix: String = actor.label,
+) = CauseColumn("$HUMAN_ERROR $nameSuffix", "Faktoren der Kategorie $HUMAN_ERROR mit dem Akteur ${actor.label}.") {
+    it.category?.coarse == HUMAN_ERROR && it.actor == actor
+}
+
 // Summary columns of the factors, so that a spreadsheet can filter by cause without reading factors.csv.
 val causeColumns: List<CauseColumn> =
-    listOf(
-        CauseColumn("$HUMAN_ERROR Tf") { it.category?.coarse == HUMAN_ERROR && it.actor == Actor.DRIVER },
-        CauseColumn("$HUMAN_ERROR Fdl") { it.category?.coarse == HUMAN_ERROR && it.actor == Actor.SIGNALLER },
-        CauseColumn("$HUMAN_ERROR Straßenverkehr") { it.category?.coarse == HUMAN_ERROR && it.actor == Actor.ROAD_USER },
-    ) +
+    listOf(humanErrorBy(Actor.DRIVER), humanErrorBy(Actor.SIGNALLER), humanErrorBy(Actor.ROAD_USER, "Straßenverkehr")) +
         CauseCategory.entries.map { it.coarse }.distinct().map { coarse ->
-            CauseColumn("Ursache $coarse") { it.category?.coarse == coarse }
+            CauseColumn("Ursache $coarse", "Faktoren der Kategorie $coarse, gleich welcher Akteur.") { it.category?.coarse == coarse }
         } +
-        CauseColumn("Ursache Bremse") { it.category == CauseCategory.VEHICLE_BRAKE }
+        CauseColumn(
+            "Ursache Bremse",
+            "Faktoren der Kategorie ${CauseCategory.VEHICLE_BRAKE.label}; auch in Ursache Fahrzeug enthalten.",
+        ) { it.category == CauseCategory.VEHICLE_BRAKE }
 
 // null when the model listed no factors: then nothing is known about the causes.
 fun causeGrade(

@@ -1,0 +1,44 @@
+Spalte,Bedeutung,Werte
+Bericht,Nummer des Untersuchungsberichts.,Text
+Ereignisart,"Art des Ereignisses, aus der EBU-Liste, gefunden über das Datum; ohne eindeutigen Eintrag aus dem Titel der Zusammenfassung.",Text
+Ort,"Ort des Unfalls, aus der EBU-Liste, gefunden über das Datum; ohne eindeutigen Eintrag aus dem Titel der Zusammenfassung.",Text
+Datum,Datum des Unfalls aus dem Titel der Zusammenfassung.,TT.MM.JJJJ
+Streckennummer,"Nummer der Strecke, aus der EBU-Liste, gefunden über das Datum.",Text; leer ohne eindeutigen Eintrag
+Streckenkilometer,"Kilometer der Unfallstelle, aus der EBU-Liste, gefunden über das Datum.",Text; leer ohne eindeutigen Eintrag
+Bahnübergang,Der Unfall geschah an einem Bahnübergang (BÜ).,"1 (ja), 0 (nein), leer (unbekannt)"
+BÜ-Sicherung,"Art der Sicherung des Bahnübergangs; ""kein BÜ"", wenn der Unfall nicht an einem BÜ geschah.","Vollschranke, Halbschranke, Lichtzeichen, nur Andreaskreuz, Posten, kein BÜ, unbekannt"
+Straßenfahrzeug,"Beteiligtes Straßenfahrzeug am BÜ; ""kein BÜ"", wenn der Unfall nicht an einem BÜ geschah.","Pkw, Lkw, Bus, landwirtschaftlich, Zweirad, Fußgänger, sonstige, kein BÜ, unbekannt"
+Kollision Schienenfahrzeuge,"Zwei Schienenfahrzeuge stießen zusammen (auch Rangierfahrten und Baufahrzeuge, nicht Straßenfahrzeuge oder Hindernisse).","1 (ja), 0 (nein), leer (unbekannt)"
+Brand,Es kam zu einem Brand.,"1 (ja), 0 (nein), leer (unbekannt)"
+Gefahrgut,"Gefahrgut war beteiligt (befördert, freigesetzt oder gefährdet).","1 (ja), 0 (nein), leer (unbekannt)"
+Bauarbeiten,"Der Unfall stand im Zusammenhang mit Bauarbeiten, z.B. eingeschränkter Betrieb, Kollision mit Baufahrzeugen oder Baumaterialien.","1 (ja), 0 (nein), leer (unbekannt)"
+Störbetrieb,"Eine Betriebsstelle oder Strecke war im Störbetrieb, oder die Signalabhängigkeit war ganz oder teilweise aufgehoben.","1 (ja), 0 (nein), leer (unbekannt)"
+Ersatzsignal oder Befehl,"Ein unfallbeteiligter Zug fuhr auf Ersatzsignal (Zs 1, Zs 7, Zs 8) oder schriftlichen oder mündlichen Befehl.","1 (ja), 0 (nein), leer (unbekannt)"
+Zugbeeinflussung,Die wirksamste Zugbeeinflussung an der Unfallstelle.,"keine, PZB, LZB, ETCS, unbekannt"
+Zugleitbetrieb,Die Strecke wurde im Zugleitbetrieb betrieben.,"1 (ja), 0 (nein), leer (unbekannt)"
+eingleisig,Der Unfall geschah auf einer eingleisigen Strecke.,"1 (ja), 0 (nein), leer (unbekannt)"
+Infrastrukturbetreiber,"DB für die Infrastruktur der Deutschen Bahn (DB Netz, DB InfraGO, DB Station&Service), NE-Bahn für nichtbundeseigene Eisenbahnen.","DB, NE-Bahn, unbekannt"
+Geschwindigkeit km/h,"Geschwindigkeit des unfallauslösenden Zuges unmittelbar vor dem Unfall; null, wenn nicht genannt.","Zahl; leer, wenn nicht genannt, also nicht unbedingt 0"
+Tote,"Anzahl der beim Unfall getöteten Personen; null, wenn die Zusammenfassung keine Anzahl nennt.","Zahl; leer, wenn nicht genannt, also nicht unbedingt 0"
+Verletzte,"Anzahl aller Verletzten (schwer und leicht zusammen); null, wenn die Zusammenfassung keine Anzahl nennt.","Zahl; leer, wenn nicht genannt, also nicht unbedingt 0"
+Schwerverletzte,"Anzahl der Schwerverletzten; null, wenn die Zusammenfassung schwer und leicht Verletzte nicht trennt.","Zahl; leer, wenn nicht genannt, also nicht unbedingt 0"
+Leichtverletzte,"Anzahl der Leichtverletzten; null, wenn die Zusammenfassung schwer und leicht Verletzte nicht trennt.","Zahl; leer, wenn nicht genannt, also nicht unbedingt 0"
+Sachschaden Betrag,"Gesamthöhe des Sachschadens als Zahl, z.B. 50000000 für ""ca. 50.000.000.- DM"". Wenn nur Einzelbeträge genannt sind, deren Summe. null, wenn kein Betrag genannt ist.","Zahl; leer, wenn nicht genannt, also nicht unbedingt 0"
+Sachschaden Währung,"Währung des Betrags; ""kein Betrag"", wenn kein Betrag genannt ist.","EUR, DM, kein Betrag"
+Sachschaden geschätzt,"Der Betrag ist eine Schätzung (""ca."", ""geschätzt"", ""mindestens"", ""mehr als"").","1 (ja), 0 (nein), leer (unbekannt)"
+Stellwerke,"Je beteiligtem Stellwerk ein Eintrag; leer, wenn die Zusammenfassung kein Stellwerk nennt.","je Eintrag Bauform (mechanisch, elektromechanisch, Relais, elektronisch, ferngesteuert, keines, unbekannt) / Stellwerkstyp; Einträge durch ';' getrennt, leere Teile fehlen"
+Schienenfahrzeuge,"Je beteiligtem Schienenfahrzeug ein Eintrag; leer, wenn die Zusammenfassung keines nennt.","je Eintrag Zugart (Fernverkehr, Nahverkehr, S-Bahn, Güterzug, Rangierfahrt, Bau- oder Arbeitszug, Lok- oder Leerfahrt, sonstige, unbekannt) / Fahrzeugart (Elektrolok, Diesellok, Elektrotriebwagen, Dieseltriebwagen, Hochgeschwindigkeitszug, Reisezugwagen, Güterwagen, Nebenfahrzeug oder Baumaschine, sonstige, unbekannt) / Baureihe; Einträge durch ';' getrennt, leere Teile fehlen"
+Sachschaden EUR,"Sachschaden Betrag in EUR; DM zum festen Kurs von 1.95583 DM je EUR umgerechnet, nicht inflationsbereinigt.",Zahl; leer ohne Betrag
+Fehlhandlung Tf,Faktoren der Kategorie Fehlhandlung mit dem Akteur Tf.,"ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Fehlhandlung Fdl,Faktoren der Kategorie Fehlhandlung mit dem Akteur Fdl.,"ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Fehlhandlung Straßenverkehr,Faktoren der Kategorie Fehlhandlung mit dem Akteur Straßenverkehrsteilnehmer.,"ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Ursache Fehlhandlung,"Faktoren der Kategorie Fehlhandlung, gleich welcher Akteur.","ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Ursache Fahrzeug,"Faktoren der Kategorie Fahrzeug, gleich welcher Akteur.","ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Ursache Infrastruktur,"Faktoren der Kategorie Infrastruktur, gleich welcher Akteur.","ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Ursache LST,"Faktoren der Kategorie LST, gleich welcher Akteur.","ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Ursache Umwelt,"Faktoren der Kategorie Umwelt, gleich welcher Akteur.","ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Ursache Organisation,"Faktoren der Kategorie Organisation, gleich welcher Akteur.","ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Ursache Bremse,Faktoren der Kategorie Fahrzeug: Bremse; auch in Ursache Fahrzeug enthalten.,"ursächlich, wenn einer der Faktoren ursächlich ist; beitragend, wenn sie nur beitragend oder systemisch sind; sonst nein; leer, wenn die Antwort keine Unfallfaktoren enthält"
+Begründung,Kurze Begründung des Modells für die Einordnung.,Text
+Prüfhinweise,Ungültige Antworten und Widersprüche; ein ungültiger Wert ist in seiner Spalte leer.,Text; Hinweise durch ';' getrennt
+Modell,"Modell, das die Einordnung vorgenommen hat.",Text
