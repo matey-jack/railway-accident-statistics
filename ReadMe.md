@@ -7,6 +7,9 @@ Each of the steps is useful in itself: reading the (step 2) summaries of the acc
 
 And the data from step 3 is tabular, so it can be aggregated, grouped, etc.
 
+Transcribed PDFs stored as HTML for easier reading on most devices are in my other 
+project: https://matey-jack.github.io/eisenbahnunfalluntersuchungsberichte/ 
+
 Pipeline in order:
 1. PDF → Markdown – done via datalab.io – I only had a subscription there for one month, so this step won't be repeated.
 2. Summarization (`ExtractSummaries.kt`) — reads `documents/*.md`, writes `results/<model>/summaries.md`
@@ -21,7 +24,9 @@ The quotes are needed in PowerShell.
 
 ## Preprocessing: PDF to Markdown
 
-This is in a separate project, because I used datalab.io which has a Python API client.
+The code for this is in a [separate project], because I used datalab.io which has a Python API client.
+
+[separate project]: https://github.com/matey-jack/eisenbahnunfalluntersuchungsberichte
 
 `documents/originals/` has the original PDFs just for manual verification.
 The programs here directly start from `documents/*.md`.
